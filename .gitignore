@@ -1,0 +1,17 @@
+# OS clutter
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editor settings
+.vscode/
+.idea/
+*.swp
+*~
+
+# Local tooling and scratch files
+__pycache__/
+*.pyc
+.env
+*.log
+_scratch/
