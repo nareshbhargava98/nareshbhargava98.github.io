@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Agentic protocol design: reducing screen failure and attrition using real-world evidence — Naresh Vallakati</title>
+  <meta name="description" content="Turning trial eligibility criteria into executable, auditable logic against real-world data to test feasibility, screen failure and attrition early.">
+  <meta name="author" content="Naresh Vallakati">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Naresh Vallakati">
+  <meta property="og:title" content="Agentic protocol design: reducing screen failure and attrition using real-world evidence">
+  <meta property="og:description" content="Executable eligibility criteria, reviewed step by step, to stress-test trial protocols against real-world data.">
+  <meta name="color-scheme" content="light dark">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../styles.css">
+  <script src="../theme.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="container">
+      <a class="brand" href="../index.html">Naresh Vallakati</a>
+      <nav class="nav" aria-label="Primary">
+        <ul>
+          <li><a href="../index.html#work">Work</a></li>
+          <li><a href="../index.html#open-source">Open source</a></li>
+          <li><a href="index.html" aria-current="page">Writing</a></li>
+          <li><a href="../resume.html">Resume</a></li>
+        </ul>
+        <button class="theme-toggle" type="button" data-theme-toggle hidden aria-label="Switch colour theme" aria-pressed="false">
+          <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>
+          <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <article class="article">
+      <div class="container prose">
+        <header>
+          <p class="eyebrow">Technical note</p>
+          <h1>Agentic protocol design: reducing screen failure and attrition using real-world evidence</h1>
+          <p class="meta">6 min read · Clinical development</p>
+          <p>Many clinical trials struggle not because the science is wrong but because the protocol asks for patients who are rare, hard to find, or unlikely to stay. In this note I sketch how I think about turning eligibility criteria into executable logic, running it against de-identified real-world data, and using a carefully supervised, step-by-step workflow to expose operational problems before the first site opens.</p>
+        </header>
+
+        <h2>Why protocols fail operationally</h2>
+        <p>Screen failure, slow enrolment and dropout are familiar complaints in clinical development. When I read draft protocols, the causes usually look mundane rather than mysterious. Eligibility criteria are written in prose, and prose is ambiguous: "adequate renal function" or "no clinically significant cardiac disease" can be interpreted differently by every investigator. Criteria are often copied forward from an earlier trial in a different population, carrying exclusions whose original rationale nobody remembers. Laboratory thresholds can quietly remove a large share of the patients who actually have the disease, particularly older patients with comorbidities. And visit schedules that look tidy on paper can be exhausting for people who work, travel far, or depend on carers.</p>
+        <p>None of these problems is visible from the protocol text alone. They become visible when the criteria meet a real population.</p>
+
+        <h2>Criteria as executable logic</h2>
+        <p>The central idea is simple: rewrite each criterion as a computable phenotype, a precise, machine-checkable definition expressed against a data model. Once a criterion is code, ambiguity has to be resolved explicitly. Which lab test? Measured within what window before the index date? What happens when the value is missing? Those questions are uncomfortable, but answering them early is much cheaper than answering them at a site initiation visit.</p>
+        <p>Real-world data sources such as electronic health records, insurance claims and disease registries, especially when harmonised into a common data model such as an OMOP-style schema, give us a place to run that code. A simplified example of a single inclusion criterion might look like this:</p>
+
+<pre><code>-- Inclusion: eGFR &gt;= 45 mL/min/1.73m2, most recent value
+-- within 90 days before index date. Missing = not eligible (flagged).
+WITH latest_egfr AS (
+  SELECT m.person_id,
+         m.value_as_number AS egfr,
+         ROW_NUMBER() OVER (PARTITION BY m.person_id
+                            ORDER BY m.measurement_date DESC) AS rn
+  FROM measurement m
+  JOIN cohort c ON c.person_id = m.person_id
+  WHERE m.measurement_concept_id IN (:egfr_concepts)
+    AND m.measurement_date BETWEEN c.index_date - INTERVAL '90 days'
+                               AND c.index_date
+)
+SELECT c.person_id,
+       CASE WHEN e.egfr IS NULL THEN 'missing'
+            WHEN e.egfr &gt;= 45   THEN 'pass'
+            ELSE 'fail' END AS crit_egfr
+FROM cohort c
+LEFT JOIN latest_egfr e
+  ON e.person_id = c.person_id AND e.rn = 1;</code></pre>
+
+        <p>Notice that the query returns three states, not two. Treating "missing" as its own category is deliberate, and I return to it below.</p>
+
+        <h2>What "agentic" means here</h2>
+        <p>The word "agentic" is used loosely, so I want to be concrete. I mean a decomposed workflow in which language models handle narrow, well-defined steps, and a human reviews the output of each step before the next one runs:</p>
+        <ol>
+          <li><strong>Extract</strong> individual criteria from the draft protocol text into a structured list.</li>
+          <li><strong>Map</strong> clinical terms, drugs and lab tests to standard vocabularies and concept sets.</li>
+          <li><strong>Generate</strong> a candidate query for each criterion against the data model.</li>
+          <li><strong>Run</strong> the queries and record counts at every stage.</li>
+          <li><strong>Summarise</strong> the resulting eligibility funnel.</li>
+          <li><strong>Propose</strong> candidate relaxations, each with its expected effect and its clinical trade-off.</li>
+        </ol>
+        <p>The model never touches patient-level data directly in a way that cannot be inspected. Every intermediate artefact, from the extracted criterion and the concept mapping to the query and the count, is saved, versioned and readable by a person.</p>
+
+        <h3>Determinism over cleverness</h3>
+        <p>In a regulated setting, a clever answer that cannot be reproduced is worth less than a plain answer that can. I prefer pinned vocabulary versions, fixed data snapshots, deterministic query generation where possible, and a complete audit trail linking each number in a feasibility report back to the exact code and data version that produced it. If a reviewer asks why a count changed between two drafts, the answer should be a diff, not a shrug.</p>
+
+        <h2>Feasibility simulation</h2>
+        <p>A single national count is not a feasibility estimate. Recruitment happens at sites, and sites differ in case mix, referral patterns and how thoroughly they record data. Criteria also interact: each one removes a fraction of the remaining pool, so several individually reasonable exclusions can combine into a very narrow funnel. A rough way I frame expected enrolment is:</p>
+
+        <div class="equation">
+          <p>E[N<sub>enrolled</sub>] = &sum;<sub>s=1</sub><sup>S</sup> P<sub>s</sub> &times; &prod;<sub>k=1</sub><sup>K</sup> q<sub>k|s</sub> &times; c<sub>s</sub> &times; T</p>
+          <p>where P<sub>s</sub> is the rate of potentially eligible patients presenting at site s, q<sub>k|s</sub> is the conditional pass rate of criterion k given the earlier criteria, c<sub>s</sub> is the consent rate, and T is the recruitment period. Screen failure is then approximately 1 &minus; &prod; q<sub>k|s</sub> among those actually screened.</p>
+        </div>
+
+        <p>Because the pass rates are conditional, ordering and correlation matter. Simulating across a range of plausible site profiles, rather than reporting one point estimate, shows which criteria dominate the loss and how sensitive the timeline is to site-level variation.</p>
+
+        <h2>Attrition beyond screening</h2>
+        <p>Enrolling a patient is only half the problem. Retention depends on burden: the number of visits, their length, invasive procedures, fasting requirements, and the distance between patients and sites. Real-world data can sometimes show how often similar patients actually attend routine follow-up, which is a useful sanity check against a schedule that assumes perfect adherence. Design choices that often help include fewer on-site visits, windows wide enough to fit real lives, remote or local assessments where scientifically acceptable, and collecting only the data the primary and key secondary endpoints genuinely need. Missed visits create missing data, and missing data creates analysis problems that no model fully repairs.</p>
+
+        <h2>Bias, missingness and the estimand</h2>
+        <p>Real-world data reflects care patterns and coding practice, not ground truth. A diagnosis code may mean a confirmed condition, a rule-out, or a billing convenience. A lab value exists because a clinician chose to order it, so its presence already says something about the patient. Missingness is informative: patients without a recent eGFR are not a random sample of patients, which is why the query above keeps them visible rather than silently dropping them.</p>
+        <p>The most important caution concerns relaxation. Loosening a criterion does not just add patients; it changes who the trial studies, and therefore can change the estimand, the treatment effect the trial is actually designed to estimate. A relaxed renal threshold may alter exposure, safety profile and the interpretation of the result. Every proposed relaxation needs explicit review by clinicians and statisticians, and some should be rejected even if they would double enrolment.</p>
+
+        <h2>Validation discipline</h2>
+        <p>Executable criteria need to be tested like any other code. Two practices I consider non-negotiable:</p>
+        <ul>
+          <li><strong>Hold out criteria.</strong> Develop the extraction and query-generation steps on one set of criteria, then evaluate on a separate set the workflow has not been tuned against.</li>
+          <li><strong>Compare against clinician adjudication.</strong> Draw a sample of patients classified as pass, fail and missing, have clinicians review the underlying records under appropriate governance, and measure agreement. Disagreements usually reveal a mapping error or an ambiguous criterion, both of which are worth knowing about.</li>
+        </ul>
+
+        <h3>Governance and privacy</h3>
+        <p>All of this depends on working with de-identified or appropriately governed data, under the data use agreements, ethics approvals and privacy obligations that apply to each source. Aggregate counts should respect small-cell suppression rules. And none of it replaces medical, statistical or regulatory judgement; the workflow is a way to make a protocol's assumptions visible and testable, not a way to decide them.</p>
+
+        <div class="callout">
+          <h2>Takeaways</h2>
+          <ul>
+            <li>Write each eligibility criterion as executable logic; ambiguity that survives coding will reappear at sites.</li>
+            <li>Keep "missing" as an explicit state rather than folding it into pass or fail.</li>
+            <li>Use language models for narrow, reviewable steps, with a human approving each stage and every query saved and reproducible.</li>
+            <li>Simulate feasibility across varied site profiles; conditional pass rates multiply, so a few criteria often dominate the loss.</li>
+            <li>Design for retention as well as enrolment by reducing visit burden and collecting only necessary data.</li>
+            <li>Treat every relaxation as a potential change to the estimand that needs clinical and statistical sign-off.</li>
+          </ul>
+        </div>
+
+        <p class="note">This is a personal technical note, not a peer-reviewed publication or regulatory guidance. It describes methods generally and does not report experimental results.</p>
+        <p><a class="back-link" href="index.html">← All writing</a></p>
+      </div>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>© 2026 Naresh Vallakati</p>
+      <p><a href="../index.html">Home</a> · <a href="index.html">Writing</a> · <a href="#main">Back to top</a></p>
+    </div>
+  </footer>
+</body>
+</html>

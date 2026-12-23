@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PBPK digital twins: connecting preclinical toxicity data to first-in-human dose selection — Naresh Vallakati</title>
+  <meta name="description" content="How physiologically based pharmacokinetic models turn animal toxicology into exposure-based human starting doses, and where the approach honestly breaks down.">
+  <meta name="author" content="Naresh Vallakati">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Naresh Vallakati">
+  <meta property="og:title" content="PBPK digital twins: connecting preclinical toxicity data to first-in-human dose selection">
+  <meta property="og:description" content="Turning preclinical toxicology into exposure-based first-in-human dose selection with PBPK models.">
+  <meta name="color-scheme" content="light dark">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../styles.css">
+  <script src="../theme.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="container">
+      <a class="brand" href="../index.html">Naresh Vallakati</a>
+      <nav class="nav" aria-label="Primary">
+        <ul>
+          <li><a href="../index.html#work">Work</a></li>
+          <li><a href="../index.html#open-source">Open source</a></li>
+          <li><a href="index.html" aria-current="page">Writing</a></li>
+          <li><a href="../resume.html">Resume</a></li>
+        </ul>
+        <button class="theme-toggle" type="button" data-theme-toggle hidden aria-label="Switch colour theme" aria-pressed="false">
+          <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>
+          <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <article class="article">
+      <div class="container prose">
+        <header>
+          <p class="eyebrow">Technical note</p>
+          <h1>PBPK digital twins: connecting preclinical toxicity data to first-in-human dose selection</h1>
+          <p class="meta">7 min read · Pharmacokinetics</p>
+          <p>A first-in-human starting dose is one of the few numbers in drug development that has to be defended before anyone has ever seen the compound in a person. The conventional route gets there by scaling an animal dose down with a safety factor. A physiologically based pharmacokinetic model — what I like to think of as a digital twin of the body — lets you argue in the currency that actually drives toxicity, which is exposure, not milligrams per kilogram. This note is how I reason about that translation, and where I think it stops being trustworthy.</p>
+        </header>
+
+        <h2>What the starting dose actually has to do</h2>
+        <p>The first dose in a phase I study carries two opposing failure modes. Go too high and you expose healthy volunteers, who derive no therapeutic benefit, to a real risk of adverse effects. Go too low and you spend cohorts — each one weeks of calendar time and a non-trivial number of participants — climbing through concentrations that could never have done anything. A good starting dose is therefore not simply the smallest defensible number; it is the smallest number that still leaves a credible path to a pharmacologically interesting range within a reasonable number of escalation steps.</p>
+        <p>That framing matters, because it tells you what the model has to predict. It is not enough to predict that a dose is safe. You need a prediction of the whole concentration–time profile, with some honest statement of how uncertain it is, so that you can also predict how many doublings it will take to reach the exposure you care about.</p>
+
+        <h2>The conventional route and why it frustrates me</h2>
+        <p>The well-established convention runs roughly like this. Repeat-dose toxicology studies in a rodent and a non-rodent species identify a no-observed-adverse-effect level. The most sensitive relevant species is chosen, its NOAEL is converted to a human-equivalent dose by body-surface-area scaling, and a safety factor is applied to produce a maximum recommended starting dose. For biologics or compounds against high-risk targets, where the toxicity is an exaggeration of pharmacology rather than a chemical liability, the minimum anticipated biological effect level approach is used instead: you work from the concentration expected to produce a minimal pharmacological effect, typically using receptor occupancy or in-vitro potency, and back-calculate a dose.</p>
+        <p>Body-surface-area scaling is a crude allometric correction. It is an empirical observation that many physiological rates scale with body mass to roughly the power of 0.67 to 0.75, which gives the familiar conversion:</p>
+
+        <div class="equation">
+          HED (mg/kg) = NOAEL<sub>animal</sub> (mg/kg) × (W<sub>animal</sub> / W<sub>human</sub>)<sup>0.33</sup>
+          &nbsp;&nbsp;⟺&nbsp;&nbsp; Dose<sub>human</sub> = Dose<sub>animal</sub> × (BSA<sub>human</sub> / BSA<sub>animal</sub>)
+        </div>
+
+        <p>My objection is not that this is wrong — it is a reasonable default, and it has protected a lot of volunteers. My objection is that it is dose-based. The animal and the human receive the same milligrams per kilogram of body surface and are assumed to experience comparable biology. But toxicity is driven by what reaches the tissue: a species with four-fold higher hepatic clearance or markedly different plasma protein binding will see a completely different concentration from the same scaled dose. Allometry hides all of that inside one exponent.</p>
+
+        <h2>What a PBPK model adds</h2>
+        <p>A PBPK model replaces the empirical exponent with anatomy. The body is a set of compartments — liver, kidney, gut, muscle, adipose, brain, lung, a rest-of-body — connected by measured blood flows. Each compartment is either perfusion-limited, where distribution is fast relative to delivery, or permeability-limited, where a membrane barrier justifies splitting the tissue into vascular and intracellular subcompartments with an explicit permeability-surface-area product.</p>
+        <p>For a perfusion-limited tissue the mass balance is simply what goes in minus what comes out:</p>
+
+        <div class="equation">
+          dC<sub>t</sub>/dt = (Q<sub>t</sub> / V<sub>t</sub>) × ( C<sub>art</sub> &minus; C<sub>t</sub> / (K<sub>p,t</sub> / BP) )
+        </div>
+
+        <p>where Q<sub>t</sub> is tissue blood flow, V<sub>t</sub> tissue volume, K<sub>p,t</sub> the tissue-to-plasma partition coefficient and BP the blood-to-plasma concentration ratio. The attraction of this form is that nearly every term is species-specific physiology you can look up, and the drug-specific terms are things you can measure or predict.</p>
+
+        <h3>Where the drug-specific parameters come from</h3>
+        <ul>
+          <li><strong>K<sub>p</sub> values</strong> are predicted from physicochemistry — lipophilicity, ionisation state at physiological pH, and tissue composition in terms of neutral lipid, phospholipid and water — using established mechanistic tissue-composition equations.</li>
+          <li><strong>Fraction unbound in plasma</strong> and the <strong>blood-to-plasma ratio</strong> are measured in vitro and matter enormously, because only unbound drug distributes and is cleared.</li>
+          <li><strong>Hepatic clearance</strong> is scaled from in-vitro intrinsic clearance in hepatocytes or microsomes, multiplied up by microsomal protein or hepatocellularity per gram of liver and liver weight, then folded into a well-stirred liver model.</li>
+          <li><strong>Renal clearance</strong> starts from glomerular filtration of the unbound fraction, with secretion or reabsorption added only when there is evidence for it.</li>
+        </ul>
+
+        <div class="equation">
+          CL<sub>H</sub> = ( Q<sub>H</sub> × f<sub>u,b</sub> × CL<sub>int</sub> ) / ( Q<sub>H</sub> + f<sub>u,b</sub> × CL<sub>int</sub> )
+        </div>
+
+        <h2>A minimal implementation</h2>
+        <p>The whole structure is an ODE system, and it is worth writing one from scratch at least once rather than only driving a commercial platform. A stripped-down version looks like this:</p>
+
+<pre><code>import numpy as np
+from scipy.integrate import solve_ivp
+
+# Physiology: volumes (L) and flows (L/h) for a reference adult
+V = {"liver": 1.8, "kidney": 0.31, "muscle": 29.0, "adipose": 18.2, "rest": 20.0}
+Q = {"liver": 90.0, "kidney": 74.0, "muscle": 45.0, "adipose": 26.0, "rest": 60.0}
+V_blood, Q_co = 5.2, 295.0
+
+Kp = {"liver": 4.2, "kidney": 3.6, "muscle": 1.1, "adipose": 8.5, "rest": 1.4}
+BP, fu_p = 0.9, 0.08
+fu_b = fu_p / BP
+CLint = 820.0          # L/h, scaled from in-vitro intrinsic clearance
+CL_R  = 7.5 * fu_p     # GFR-limited renal clearance
+
+tissues = list(V)
+
+def rhs(t, y):
+    C_blood, C_t = y[0], dict(zip(tissues, y[1:]))
+    venous_return = 0.0
+    dydt = []
+    for name in tissues:
+        C_out = C_t[name] / (Kp[name] / BP)
+        dC = Q[name] / V[name] * (C_blood - C_out)
+        if name == "liver":
+            CL_H = Q["liver"] * fu_b * CLint / (Q["liver"] + fu_b * CLint)
+            dC -= CL_H * C_out / V["liver"]
+        dydt.append(dC)
+        venous_return += Q[name] * C_out
+    dC_blood = (venous_return - Q_co * C_blood - CL_R * C_blood) / V_blood
+    return [dC_blood] + dydt
+
+dose_mg, t_end = 10.0, 24.0
+y0 = [dose_mg / V_blood] + [0.0] * len(tissues)
+sol = solve_ivp(rhs, (0.0, t_end), y0, max_step=0.05, rtol=1e-8, atol=1e-10)
+
+C_plasma = sol.y[0] / BP
+cmax = C_plasma.max()
+auc = np.trapz(C_plasma, sol.t)
+print(f"Cmax {cmax:.3f} mg/L   AUC(0-24) {auc:.2f} mg*h/L")
+</code></pre>
+
+        <p>Everything that follows — verification, virtual populations, sensitivity — is a disciplined way of interrogating that object.</p>
+
+        <h2>Verification before translation</h2>
+        <p>A model that has never been confronted with data is a hypothesis. Before I would use one to set a human dose, I want it rebuilt with rat and dog physiology, the same drug-specific parameters where they are species-independent and species-specific ones where they are not, and then compared against the in-vivo PK already generated in those species for the toxicology programme. That comparison is nearly free, because the plasma samples were collected anyway.</p>
+        <p>If the animal predictions are within a factor of two of observed C<sub>max</sub> and AUC across species and dose levels, the structure and the in-vitro-to-in-vivo extrapolation are probably sound, and the same framework with human physiology deserves some trust. If they are not, the mismatch is informative: a consistent over-prediction of exposure usually points at under-scaled clearance or a missed transporter, while an early-time mismatch points at absorption or distribution kinetics.</p>
+
+        <h2>Uncertainty is not variability</h2>
+        <p>These two get conflated constantly and they demand different responses. <strong>Uncertainty</strong> is my ignorance about a fixed parameter — I do not know the true intrinsic clearance, I have an estimate with an assay-dependent error. More or better experiments shrink it. <strong>Variability</strong> is genuine between-person difference — organ weights, cardiac output, enzyme abundance, genotype, age-related ontogeny — and no amount of experimentation removes it, because it is a property of the population rather than a defect in my knowledge.</p>
+        <p>A virtual population is built by sampling the physiological parameters from distributions with realistic correlation structure — body weight correlates with organ volumes and cardiac output, enzyme abundance is often log-normal and strongly right-skewed — and running the model once per virtual subject. The output is not a single predicted profile but a distribution, from which I can read the 5th and 95th percentile exposures. For dose selection the upper percentile is the one that matters: the starting dose should be tolerable for the individual predicted to have the highest exposure, not the median one.</p>
+        <p>Keeping the two separate also keeps the conclusions honest. If a safety margin collapses under parameter uncertainty, the answer is to run a better in-vitro experiment. If it collapses under population variability, the answer is a lower dose or an exclusion criterion.</p>
+
+        <h2>Exposure-based margins</h2>
+        <p>This is the point of the whole exercise. Instead of comparing milligrams per kilogram, you compare exposures: take the C<sub>max</sub> and AUC observed in the animals at the NOAEL, and divide by the predicted human C<sub>max</sub> and AUC at the proposed starting dose. Those ratios are the safety margin, and they are mechanistically meaningful in a way the dose ratio is not.</p>
+        <p>Which metric dominates depends on the toxicity. Acute haemodynamic or CNS effects usually track peak concentration, so the C<sub>max</sub> ratio governs and a slower-absorbing formulation genuinely helps. Cumulative organ toxicity tracks integrated exposure, so AUC governs. When the toxicity was in liver or kidney, I would rather compare predicted concentrations in that tissue than in plasma — a hepatically concentrated compound can show a comfortable plasma margin and a thin hepatic one, and the PBPK model is the only tool in the set that can show you the difference.</p>
+
+        <h2>Sensitivity analysis as an experimental plan</h2>
+        <p>Global sensitivity analysis asks which parameters actually move the predicted margin. Usually only a handful do, and they are rarely the ones with the most literature attached. If the answer is fraction unbound in plasma, go and measure it more carefully with a method suited to a highly bound compound. If it is intrinsic clearance, repeat it in a second hepatocyte system. If it is a permeability term in the tissue that showed toxicity, that is where the next experiment belongs. Treating sensitivity output as a prioritised experimental plan is, in my experience, the most practically useful thing the model produces.</p>
+
+        <h2>Honest limits</h2>
+        <p>A PBPK model is only as good as its in-vitro inputs. Scaled clearance inherits every systematic bias in the assay, and a compound with low turnover produces an intrinsic clearance estimate that is barely distinguishable from zero. Transporter-mediated disposition remains hard: relative expression factors between in-vitro systems and real tissue carry large uncertainty, and transporter interplay with metabolism can be genuinely non-identifiable from plasma data alone. Metabolite kinetics add another layer, since a toxic metabolite needs its own model and its own formation-rate parameters, often with no authentic standard available early.</p>
+        <p>And a model is qualified for a context of use, not in the abstract. One that predicts plasma exposure after intravenous dosing well may be useless for an oral absorption question, or for a hepatic-impairment population it was never checked against. Stating the intended use, and the evidence supporting it, is part of the deliverable. Used that way, the digital twin does not replace the conventional safety factor — it tells you whether that factor is generous or uncomfortably thin, and that is the question worth asking before the first volunteer is dosed.</p>
+
+        <div class="callout">
+          <h2>Takeaways</h2>
+          <ul>
+            <li>A starting dose has two failure modes, not one: unsafe exposure, and wasting cohorts below any plausible effect level. Predict the whole profile, not just a ceiling.</li>
+            <li>Body-surface-area scaling with a safety factor is dose-based; toxicity is exposure-driven. Compare animal NOAEL C<sub>max</sub> and AUC to predicted human C<sub>max</sub> and AUC instead.</li>
+            <li>Verify the model against rodent and non-rodent in-vivo PK you already have before trusting any human prediction — mismatches localise the broken assumption.</li>
+            <li>Separate parameter uncertainty from population variability: one is fixed by better experiments, the other only by a lower dose or tighter eligibility.</li>
+            <li>When toxicity was hepatic or renal, compare target-tissue concentrations; plasma margins can flatter a tissue-concentrating compound.</li>
+            <li>Read sensitivity analysis as an experimental plan, and state the context of use plainly — transporters, metabolites and low-turnover clearance remain the weak points.</li>
+          </ul>
+        </div>
+
+        <p class="note">This is a personal technical note, not a peer-reviewed publication or clinical guidance. It describes methods generally and does not report experimental results.</p>
+        <p><a class="back-link" href="index.html">← All writing</a></p>
+      </div>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>© 2026 Naresh Vallakati</p>
+      <p><a href="../index.html">Home</a> · <a href="index.html">Writing</a> · <a href="#main">Back to top</a></p>
+    </div>
+  </footer>
+</body>
+</html>

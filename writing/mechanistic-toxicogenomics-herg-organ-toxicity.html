@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mechanistic toxicogenomics: anticipating hERG and organ toxicity before wet screening — Naresh Vallakati</title>
+  <meta name="description" content="How structural alerts, unbound safety margins, multi-channel cardiac thinking and pathway-level transcriptomics combine into an early weight-of-evidence profile.">
+  <meta name="author" content="Naresh Vallakati">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Naresh Vallakati">
+  <meta property="og:title" content="Mechanistic toxicogenomics: anticipating hERG and organ toxicity before wet screening">
+  <meta property="og:description" content="Early, imperfect mechanistic prediction of cardiac and organ liability — and how to use it honestly.">
+  <meta name="color-scheme" content="light dark">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../styles.css">
+  <script src="../theme.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="container">
+      <a class="brand" href="../index.html">Naresh Vallakati</a>
+      <nav class="nav" aria-label="Primary">
+        <ul>
+          <li><a href="../index.html#work">Work</a></li>
+          <li><a href="../index.html#open-source">Open source</a></li>
+          <li><a href="index.html" aria-current="page">Writing</a></li>
+          <li><a href="../resume.html">Resume</a></li>
+        </ul>
+        <button class="theme-toggle" type="button" data-theme-toggle hidden aria-label="Switch colour theme" aria-pressed="false">
+          <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>
+          <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <article class="article">
+      <div class="container prose">
+        <header>
+          <p class="eyebrow">Technical note</p>
+          <h1>Mechanistic toxicogenomics: anticipating hERG and organ toxicity before wet screening</h1>
+          <p class="meta">7 min read · Toxicology</p>
+          <p>Most of the safety information that decides a programme's fate arrives far too late to be useful cheaply. By the time a compound reaches regulatory toxicology or a thorough clinical cardiac assessment, a great deal of chemistry, biology and money has already been committed to it. My interest is in the opposite end of the timeline: what can be said about cardiac and organ liability from structure, predicted exposure and short-exposure transcriptomics, before anyone runs a patch-clamp rig or dosed an animal. The answer is: less than we would like, but enough to change which molecules get made next — and that is the whole point.</p>
+        </header>
+
+        <h2>Why imperfect early prediction still pays</h2>
+        <p>Attrition economics are asymmetric. A compound dropped at the design stage costs a chemist's week; the same compound dropped after candidate selection costs years of accumulated investment, and one that fails in the clinic for safety reasons can take a whole mechanism down with it. Because of that asymmetry, an early model does not need to be accurate in the sense that a confirmatory assay is accurate. It needs to be useful: it needs to reorder a synthesis queue, flag a series for earlier counter-screening, or tell a project team which of two scaffolds deserves the expensive experiment first.</p>
+        <p>This reframes the evaluation question. I care much less about headline accuracy than about what happens at the decision threshold the team actually uses, how often the model is confidently wrong, and whether the errors it makes are the survivable kind. Triaging a safe compound into a slower lane is an annoyance; waving a liability through because a model was silent is the failure mode worth engineering against.</p>
+
+        <h2>Cardiac safety is a concentration problem, not a flag</h2>
+        <p>The canonical early cardiac liability is block of the channel encoded by <em>hERG</em>, Kv11.1, which carries the rapid delayed-rectifier potassium current I<sub>Kr</sub>. Reducing that repolarising current can prolong the ventricular action potential and, at the surface electrocardiogram level, the QT interval. The mechanism is well understood, the channel is promiscuous in its binding, and so hERG became the first thing anyone screens.</p>
+        <p>The problem is how the result is usually consumed. A binary "hERG flag" discards the two things that actually determine risk: concentration dependence and exposure. Channel block is a graded, concentration-dependent phenomenon, and the relevant comparison is between the concentration that produces block and the free concentration a patient would actually see.</p>
+
+        <div class="equation">
+          block fraction &nbsp;=&nbsp; 1 &minus; I/I<sub>0</sub> &nbsp;=&nbsp; [D]<sup>h</sup> / ( [D]<sup>h</sup> &plus; IC<sub>50</sub><sup>h</sup> ) &nbsp;&nbsp;&nbsp; with &nbsp; safety margin &nbsp;=&nbsp; IC<sub>50</sub> / C<sub>max,unbound</sub>
+        </div>
+
+        <p>Written this way, two facts become obvious. First, a compound with modest potency against the channel but very low free plasma exposure may be far safer than a weaker binder that is dosed to high unbound concentrations. Second, a margin is a ratio of two quantities each carrying its own uncertainty — the measured or predicted IC<sub>50</sub>, and the predicted unbound C<sub>max</sub> — so a margin should be carried as a distribution, not a single number.</p>
+
+        <h3>Beyond a single current</h3>
+        <p>Repolarisation is the net result of several currents, and proarrhythmic risk depends on their balance. A compound that blocks I<sub>Kr</sub> but also inhibits L-type calcium current may show much less action-potential prolongation than its hERG number alone suggests, while one that additionally enhances late sodium current can be considerably worse. This is the reasoning behind modern mechanistic proarrhythmia assessment paradigms, which combine multi-channel pharmacology with in-silico human ventricular action-potential models to produce an integrated risk read-out rather than a single-channel verdict. Even in a purely predictive, pre-assay setting, I find it more honest to predict a vector of channel interactions and reason about the balance than to predict one scalar and over-trust it.</p>
+
+        <h2>Structure-based liability and the limits of alerts</h2>
+        <p>Physicochemistry explains a surprising amount of the variance. A basic nitrogen that is protonated at physiological pH, combined with lipophilic aromatic surface, is a long-recognised structural motif among cation-channel blockers, and high lipophilicity correlates with promiscuity generally. Structural alerts encode this kind of knowledge as substructure queries, which are cheap to evaluate across a virtual library.</p>
+
+        <pre><code>from rdkit import Chem
+from rdkit.Chem import Crippen, Descriptors
+
+ALERTS = {
+    "basic_amine":        "[NX3;H0,H1,H2;!$(N[#6]=[O,N,S]);!$(N a)]",
+    "aromatic_rings":     "a1aaaaa1",
+    "michael_acceptor":   "[CX3]=[CX3][CX3]=[OX1]",
+    "nitroaromatic":      "[a][NX3](=O)=O",
+    "aromatic_amine":     "[NX3;H2][c]",
+}
+PATTERNS = {k: Chem.MolFromSmarts(v) for k, v in ALERTS.items()}
+
+def profile(smiles):
+    mol = Chem.MolFromSmiles(smiles)
+    if mol is None:
+        return None
+    hits = {k: len(mol.GetSubstructMatches(p)) for k, p in PATTERNS.items()}
+    logp = Crippen.MolLogP(mol)
+    mw   = Descriptors.MolWt(mol)
+    # crude cation-channel pharmacophore heuristic, not a risk call
+    cationic_lipophilic = hits["basic_amine"] &gt;= 1 and hits["aromatic_rings"] &gt;= 2 and logp &gt; 3.0
+    return {"mw": round(mw, 1), "clogp": round(logp, 2),
+            "alerts": {k: n for k, n in hits.items() if n &gt; 0},
+            "watch_cardiac": cationic_lipophilic}
+</code></pre>
+
+        <p>Code like this is useful and dangerous in equal measure. Alerts have poor specificity: plenty of safe, marketed chemistry contains a basic amine and two aromatic rings, and plenty of reactive-looking fragments are harmless once metabolism and exposure are accounted for. Context matters — a Michael acceptor deliberately designed as a tuned covalent warhead is a different proposition from an incidental one. I therefore treat alert output as a prompt to look harder, never as a rejection criterion.</p>
+
+        <h2>QSAR and machine-learning classifiers, used carefully</h2>
+        <p>Trained models do better than alerts because they weigh the whole molecule rather than a fragment. They come with three disciplines attached. The first is the applicability domain: a model trained on one region of chemical space will extrapolate confidently and wrongly outside it, so every prediction should ship with a similarity-to-training-set measure and an abstention option. The second is class imbalance — strong blockers are a minority in most curated sets, so accuracy is a misleading metric and threshold-aware measures with calibrated probabilities are what the project team actually needs.</p>
+        <p>The third is data provenance. Aggregated public activity data for channel endpoints is pooled across laboratories using different cell lines, temperatures, voltage protocols and pulse frequencies, all of which shift apparent potency. The resulting labels carry real protocol-driven noise, which puts a ceiling on achievable performance and makes small inter-model differences on a shared benchmark largely uninformative.</p>
+
+        <h2>Mechanistic toxicogenomics proper</h2>
+        <p>Structure tells you about binding; transcriptomics tells you what a cell does about it. Short-exposure transcriptomic profiling in hepatocytes or a relevant cell line, read a few hours after treatment at a few concentrations, captures the cell's early adaptive response before frank cytotoxicity swamps the signal. The concentration series matters as much as the time point: a response that appears only at concentrations far above achievable exposure is a different finding from one that appears near the therapeutic range.</p>
+        <p>I read these data at pathway level rather than gene level. Individual transcripts are noisy and platform-dependent; coordinated programmes are far more robust and far more interpretable. The programmes worth scoring explicitly are the classical stress responses — oxidative stress and Nrf2-driven antioxidant induction, the DNA damage response, the unfolded protein response, markers of mitochondrial dysfunction and impaired energy metabolism, and nuclear-receptor-mediated metabolic induction. Each maps to a different mechanistic story and a different follow-up experiment.</p>
+
+        <h3>Connectivity-style comparison</h3>
+        <p>The complementary approach is to compare a query signature against reference signature collections built from well-characterised perturbagens, asking which known mechanisms the new compound's response resembles. A connectivity-style score is built from the rank positions of the query's up- and down-regulated gene sets within the reference profile's ranked gene list, producing a signed similarity. Strong positive connectivity to a set of compounds that share a known organ liability is a mechanistic hypothesis worth testing — not a verdict, because signature similarity can be driven by shared physicochemistry or shared off-target metabolism as easily as by the mechanism of interest.</p>
+
+        <h2>From molecular initiating event to organ outcome</h2>
+        <p>Adverse outcome pathway framing is what keeps all of this from collapsing into correlation-hunting. An AOP describes a chain: a molecular initiating event, a sequence of key events at cellular and tissue level, and an adverse outcome at the level of the organ or organism. hERG block is a clean example of a molecular initiating event with a short, well-described chain to an organ-level outcome. Hepatic injury is messier, but the same scaffolding applies — mitochondrial impairment or bile-salt transport inhibition as initiating events, oxidative stress and cell death as key events, injury as the outcome.</p>
+        <p>The value of the framing is that it tells you which transcriptomic observation deserves weight. A stress programme that sits on a plausible pathway to a known organ outcome means something; one that does not is a loose end.</p>
+        <p>Organ specificity also forces attention on local exposure. The liver sees portal concentrations and concentrative uptake transport; the kidney concentrates solutes in the tubule and can reach local exposures far above plasma; cardiac tissue partitioning depends on lipophilicity and binding. A plasma-based margin can badly understate the concentration a particular tissue actually experiences.</p>
+
+        <h2>Weight of evidence, not a single score</h2>
+        <p>The output I want from all of this is not a number. It is a structured profile: structural alerts fired and their context, predicted channel interactions with uncertainty, exposure-corrected margins carried as ranges, which stress programmes activated and at what concentration multiples, and what connectivity analysis suggests. Collapsing that into one composite score destroys the reasoning a project team needs, and composite scores invite the false precision that makes early models untrustworthy.</p>
+        <p>Validation discipline follows from the same scepticism. Random splits flatter models that have memorised analogue series, so scaffold- or time-based splits are the minimum. The real test is prospective: lock the model, predict on compounds not yet assayed, and record the outcome whether or not it is flattering. Keeping that ledger is the only way to know what the predictions are worth.</p>
+        <p>And the honest conclusion is a modest one. None of this replaces electrophysiology, hepatocyte assays, or regulatory toxicology. It reorders them. It decides which compound goes on the rig first, which series needs a counter-screen designed now rather than later, and which mechanistic hypothesis is worth an experiment. Triage done well is a substantial contribution; claiming more than that is how computational safety work loses the trust it needs to be used at all.</p>
+
+        <div class="callout">
+          <h2>Takeaways</h2>
+          <ul>
+            <li>Early safety models earn their keep by reordering decisions, not by matching assay accuracy — judge them at the decision threshold and on how often they are confidently wrong.</li>
+            <li>A binary hERG flag throws away the two things that determine cardiac risk: concentration dependence and unbound exposure. Carry margins as distributions.</li>
+            <li>Think in multiple currents — I<sub>Kr</sub>, late sodium and L-type calcium together — rather than a single-channel verdict; integrated action-potential reasoning is closer to the biology.</li>
+            <li>Structural alerts have poor specificity and strong context dependence; use them to prompt scrutiny, never to reject chemistry.</li>
+            <li>Read transcriptomics at pathway level, anchored to stress-response programmes and to an adverse outcome pathway, and always with a concentration series relative to achievable exposure.</li>
+            <li>Report a weight-of-evidence profile rather than a composite score, validate prospectively with scaffold-aware splits, and state plainly that the work triages wet screening rather than replacing it.</li>
+          </ul>
+        </div>
+
+        <p class="note">This is a personal technical note, not a peer-reviewed publication or safety guidance. It describes methods generally and does not report experimental results.</p>
+        <p><a class="back-link" href="index.html">← All writing</a></p>
+      </div>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>© 2026 Naresh Vallakati</p>
+      <p><a href="../index.html">Home</a> · <a href="index.html">Writing</a> · <a href="#main">Back to top</a></p>
+    </div>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hit-to-lead optimisation with graph neural networks and generative molecular design — Naresh Vallakati</title>
+  <meta name="description" content="How I think about hit-to-lead optimisation: molecules as graphs, message-passing models, multi-parameter scoring, constrained generative design and active learning.">
+  <meta name="author" content="Naresh Vallakati">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Naresh Vallakati">
+  <meta property="og:title" content="Hit-to-lead optimisation with graph neural networks and generative molecular design">
+  <meta property="og:description" content="Graph neural networks, multi-parameter optimisation and constrained generative design in the hit-to-lead loop.">
+  <meta name="color-scheme" content="light dark">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../styles.css">
+  <script src="../theme.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="container">
+      <a class="brand" href="../index.html">Naresh Vallakati</a>
+      <nav class="nav" aria-label="Primary">
+        <ul>
+          <li><a href="../index.html#work">Work</a></li>
+          <li><a href="../index.html#open-source">Open source</a></li>
+          <li><a href="index.html" aria-current="page">Writing</a></li>
+          <li><a href="../resume.html">Resume</a></li>
+        </ul>
+        <button class="theme-toggle" type="button" data-theme-toggle hidden aria-label="Switch colour theme" aria-pressed="false">
+          <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>
+          <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <article class="article">
+      <div class="container prose">
+        <header>
+          <p class="eyebrow">Technical note</p>
+          <h1>Hit-to-lead optimisation with graph neural networks and generative molecular design</h1>
+          <p class="meta">7 min read · Computational chemistry</p>
+          <p>Hit-to-lead is the stage where a screening hit either becomes a tractable chemical series or quietly dies. My background is pharmacology and toxicology, so I tend to look at this phase less as a prediction problem and more as a decision problem: which handful of compounds do we actually make next, and what will we learn from them? Graph neural networks and generative models are useful here, but only when they are wired into that decision loop honestly — with the right data splits, calibrated uncertainty, synthesis constraints, and chemists in the room. This note is how I think about that wiring.</p>
+        </header>
+
+        <h2>What hit-to-lead actually requires</h2>
+        <p>A hit is usually just a potency number against a single target, often from one assay run, sometimes from a plate with its own systematic quirks. A lead is a much heavier object. It needs reproducible potency, ideally with a sensible structure–activity relationship across close analogues; selectivity against the obvious off-targets and anti-targets; a plausible ADMET profile covering solubility, permeability, metabolic stability and the standard liabilities; a synthesis route a medicinal chemist can run in a few steps; and freedom to operate in a patent landscape that is often already crowded.</p>
+        <p>That list matters because it defines the objective. Any model that optimises potency alone will happily walk a series into greasy, insoluble, unpatentable territory. Potency is the easiest property to predict and the easiest to over-weight, which is exactly why it is the most dangerous single objective in this phase.</p>
+
+        <h2>Molecules as graphs, not just fingerprints</h2>
+        <p>The classical representation is a fixed descriptor vector or a circular fingerprint: hash local atom environments up to some radius into a bit or count vector, then feed that into a gradient-boosted tree or a random forest. This works remarkably well, and I still build it first as a baseline. It is fast, it is stable on small datasets, and it is interpretable through bit attribution.</p>
+        <p>The limitation is that the representation is frozen. A fingerprint cannot learn that a particular hydrogen-bond donor pattern matters for this target, because its features were defined before any assay data existed. A graph neural network treats a molecule as what it structurally is — atoms as nodes carrying element, charge, hybridisation, aromaticity and ring membership; bonds as edges carrying order and stereochemistry — and learns the features from the endpoint.</p>
+
+        <h3>Message passing in one line</h3>
+        <p>The core operation is simple. Each atom repeatedly collects information from its bonded neighbours, and after a few rounds its vector encodes a local chemical environment of roughly that radius. A pooling step turns the set of atom vectors into a molecule-level vector.</p>
+
+        <div class="equation">
+          h_v^(t+1) = UPDATE( h_v^(t) , AGGREGATE( { M( h_v^(t), h_w^(t), e_vw ) : w &isin; N(v) } ) )
+
+          h_G = POOL( { h_v^(T) : v &isin; G } )      y&#770; = MLP( h_G )
+        </div>
+
+        <p>With T message-passing steps the receptive field is T bonds wide, which is the graph analogue of a fingerprint radius. Choosing T is a real design decision: too few and the model cannot see a para substituent affecting a reactive centre; too many and atom representations blur together into something close to a global average.</p>
+
+        <h2>The data reality</h2>
+        <p>Project datasets in hit-to-lead are small, biased and noisy. Small, because a few hundred to a few thousand measured compounds is typical. Biased, because they are the output of previous human decisions — chemists made what they thought would work, so the chemical space is clustered into a handful of series. Noisy, because assay measurements carry real error; replicate potency values commonly differ by a factor that is not negligible relative to the differences a model is being asked to resolve.</p>
+        <p>Three consequences follow, and I treat them as non-negotiable:</p>
+        <ul>
+          <li><strong>Never use a random split.</strong> With dense analogue series, a random split places near-identical compounds in train and test, and the reported metric measures memorisation. Split by Murcko scaffold, by series, or temporally by synthesis date — the last of which is the closest honest simulation of prospective use.</li>
+          <li><strong>Bound your ambition by assay error.</strong> If the experimental reproducibility of the assay is some value &sigma;, a model whose test error is near &sigma; is already at the practical ceiling. Chasing a lower number usually means fitting noise or leaking structure.</li>
+          <li><strong>Define an applicability domain.</strong> A prediction for a molecule far from the training distribution — by nearest-neighbour similarity, by latent-space distance, or by ensemble disagreement — is an extrapolation and should be labelled as one rather than ranked alongside interpolations.</li>
+        </ul>
+
+        <h2>Multi-parameter optimisation and desirability</h2>
+        <p>Because a lead has many requirements, the ranking function has to combine many predictions. I prefer desirability-style scoring: map each predicted property through a transform that encodes what a chemist actually wants — a one-sided ramp for potency, a plateau-with-penalty for lipophilicity, a hard gate for a structural alert — and then combine them, usually geometrically so that one terrible property cannot be rescued by several good ones.</p>
+
+        <div class="equation">
+          D(x) = &prod;_i d_i( f&#770;_i(x) )^(w_i / &sum;_j w_j)
+
+          score(x) = D(x) &times; gate_alerts(x) &times; gate_synthesis(x) &minus; &lambda; &middot; penalty_uncertainty(x)
+        </div>
+
+        <p>Writing the objective down explicitly is more valuable than it sounds. It forces the project team to state the trade-offs they are already making implicitly, and it makes disagreement about weights visible and discussable rather than buried in intuition.</p>
+
+        <h2>Generative design, and why constraints matter</h2>
+        <p>There are three broad families I find useful, and they fail in different ways.</p>
+        <h3>String-based latent models</h3>
+        <p>Variational autoencoders and related models over SMILES or SELFIES strings learn a continuous latent space in which you can interpolate and optimise. SELFIES has the practical advantage that essentially every string decodes to a valid molecule, which removes a whole class of nuisance failures. The weakness is that latent proximity does not guarantee chemical similarity or synthetic reachability.</p>
+        <h3>Graph-based generation</h3>
+        <p>Models that build molecules atom-by-atom or fragment-by-fragment on the graph itself enforce valence constraints by construction and can be conditioned on a scaffold, which maps nicely onto how series are actually elaborated around a core.</p>
+        <h3>Reaction and fragment enumeration</h3>
+        <p>This is the one that most often survives contact with a chemist. Instead of sampling an unconstrained distribution, enumerate products of reliable reaction templates applied to building blocks that are genuinely in stock. The output is smaller and less exotic, but almost every suggestion is makeable in a week or two, which is the only timescale that moves a project.</p>
+        <p>Unconstrained generators reliably produce molecules that score beautifully and cannot be made. Synthetic accessibility heuristics help as a filter, but they are a proxy; restricting the generation operator itself to known chemistry is a stronger guarantee than scoring the output afterwards.</p>
+
+        <h2>A sketch of the loop</h2>
+        <pre><code>import torch
+from rdkit import Chem
+from rdkit.Chem import AllChem, Descriptors
+from torch_geometric.loader import DataLoader
+
+
+def enumerate_products(scaffold_smiles, reaction_smarts, building_blocks):
+    """Constrained generation: only chemistry we can actually run."""
+    rxn = AllChem.ReactionFromSmarts(reaction_smarts)
+    core = Chem.MolFromSmiles(scaffold_smiles)
+    seen, out = set(), []
+    for bb in building_blocks:
+        for products in rxn.RunReactants((core, bb)):
+            for mol in products:
+                try:
+                    Chem.SanitizeMol(mol)
+                except ValueError:
+                    continue
+                smi = Chem.MolToSmiles(mol)
+                if smi not in seen and Descriptors.MolWt(mol) &lt; 500:
+                    seen.add(smi)
+                    out.append(mol)
+    return out
+
+
+@torch.no_grad()
+def predict_with_uncertainty(ensemble, loader):
+    """Deep-ensemble mean and spread as a crude applicability signal."""
+    preds = []
+    for model in ensemble:
+        model.eval()
+        preds.append(torch.cat([model(batch) for batch in loader]))
+    stacked = torch.stack(preds)            # (n_models, n_molecules)
+    return stacked.mean(0), stacked.std(0)
+
+
+def select_batch(mols, mu, sigma, desirability, k=24, beta=0.6):
+    """Rank on expected desirability, then diversify by scaffold."""
+    scores = desirability(mu) + beta * sigma     # explore where we are unsure
+    order = torch.argsort(scores, descending=True)
+    chosen, used_scaffolds = [], set()
+    for i in order.tolist():
+        scaf = Chem.MolToSmiles(
+            Chem.Scaffolds.MurckoScaffold.GetScaffoldForMol(mols[i]))
+        if scaf in used_scaffolds and len(used_scaffolds) &gt; 3:
+            continue
+        used_scaffolds.add(scaf)
+        chosen.append(mols[i])
+        if len(chosen) &gt;= k:
+            break
+    return chosen
+</code></pre>
+
+        <p>The acquisition step above is deliberately not pure greedy ranking. A batch of twenty-four compounds that are all the top-scoring members of one series teaches you almost nothing when they all fail together; a batch that spans a few scaffolds and includes some high-uncertainty probes tells you where the model is wrong, which is the information you are actually buying.</p>
+
+        <h2>Orthogonal filters and failure modes</h2>
+        <p>Ligand-based models learn from the same historical data that produced the bias. Structure-based methods — docking into a protein structure, pose inspection, and physics-based rescoring where the system justifies the cost — are imperfect but are wrong for different reasons, which makes them genuinely useful as a second opinion rather than as a primary ranker. If a generated molecule scores well on the GNN but cannot adopt a sensible pose, that disagreement is a signal worth a chemist's attention.</p>
+        <p>The failure modes I watch for are consistent:</p>
+        <ul>
+          <li><strong>Reward hacking.</strong> Optimise hard enough against any learned scorer and the generator will find its blind spots — molecules that satisfy the model's shortcut features rather than the underlying biology.</li>
+          <li><strong>Single-series overfitting.</strong> A model trained on one dominant chemotype will confidently extrapolate into a second chemotype it has never seen.</li>
+          <li><strong>Ignoring measurement error.</strong> Ranking compounds by differences smaller than assay reproducibility is numerology with a confidence interval.</li>
+          <li><strong>Silent data leakage.</strong> Duplicate structures, salt forms and stereoisomer pairs sitting across the train/test boundary.</li>
+        </ul>
+
+        <h2>How I think the loop should run</h2>
+        <p>In practice the cycle is short and human-anchored. Curate and standardise the data, including duplicates and tautomers. Fit a fingerprint baseline and a graph model, evaluate both on a scaffold or temporal split, and keep whichever actually wins. Generate candidates under reaction and building-block constraints. Score them with the explicit multi-parameter objective, filter through structure-based and alert-based checks, and then put perhaps a hundred ranked suggestions in front of the chemists with the reasoning attached. They cut it to the twenty-odd they will make, often for reasons the model does not encode — route convenience, an unpublished liability, a patent concern. Those compounds get measured, the results go back in, and the model is refit.</p>
+        <p>The chemists' edits are data too. When a series of suggestions is consistently rejected, that reveals a missing term in the objective, and fixing the objective is usually worth more than another architecture change.</p>
+
+        <div class="callout">
+          <h2>Takeaways</h2>
+          <ul>
+            <li>Hit-to-lead is multi-parameter by definition; any pipeline that optimises potency alone will produce compounds a project cannot use.</li>
+            <li>Build the fingerprint baseline before the graph model, and only keep the GNN if it wins on an honest scaffold or temporal split.</li>
+            <li>Assay reproducibility sets the practical ceiling on predictive accuracy — reported errors below it usually indicate leakage, not skill.</li>
+            <li>Constrain generation to reliable reactions and in-stock building blocks; a synthesisability score applied afterwards is a weaker guarantee.</li>
+            <li>Calibrated uncertainty and an explicit applicability domain matter more than a marginal gain in average accuracy, because they govern which batch gets made.</li>
+            <li>Choose each batch for information as well as for score, and treat the chemists' rejections as feedback on the objective function.</li>
+          </ul>
+        </div>
+
+        <p class="note">This is a personal technical note, not a peer-reviewed publication. It describes methods generally and does not report experimental results.</p>
+        <p><a class="back-link" href="index.html">← All writing</a></p>
+      </div>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>© 2026 Naresh Vallakati</p>
+      <p><a href="../index.html">Home</a> · <a href="index.html">Writing</a> · <a href="#main">Back to top</a></p>
+    </div>
+  </footer>
+</body>
+</html>
