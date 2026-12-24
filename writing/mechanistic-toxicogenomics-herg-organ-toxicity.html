@@ -1,52 +1,25 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Mechanistic toxicogenomics: anticipating hERG and organ toxicity before wet screening — Naresh Vallakati</title>
-  <meta name="description" content="How structural alerts, unbound safety margins, multi-channel cardiac thinking and pathway-level transcriptomics combine into an early weight-of-evidence profile.">
-  <meta name="author" content="Naresh Vallakati">
-  <meta property="og:type" content="article">
-  <meta property="og:site_name" content="Naresh Vallakati">
-  <meta property="og:title" content="Mechanistic toxicogenomics: anticipating hERG and organ toxicity before wet screening">
-  <meta property="og:description" content="Early, imperfect mechanistic prediction of cardiac and organ liability — and how to use it honestly.">
-  <meta name="color-scheme" content="light dark">
-  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="../styles.css">
-  <script src="../theme.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What gets lost in a toxicity flag | Naresh Vallakati</title>
+<meta name="description" content="A red cell in a spreadsheet can mean a measured observation, a prediction or a reviewer’s concern. Those are three different kinds of evidence.">
+<meta name="author" content="Naresh Vallakati">
+<meta property="og:title" content="What gets lost in a toxicity flag | Naresh Vallakati">
+<meta property="og:description" content="A red cell in a spreadsheet can mean a measured observation, a prediction or a reviewer’s concern. Those are three different kinds of evidence.">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../journal.css">
+<script src="../theme.js"></script>
 </head>
 <body>
-  <a class="skip-link" href="#main">Skip to content</a>
-
-  <header class="site-header">
-    <div class="container">
-      <a class="brand" href="../index.html">Naresh Vallakati</a>
-      <nav class="nav" aria-label="Primary">
-        <ul>
-          <li><a href="../index.html#work">Work</a></li>
-          <li><a href="../index.html#open-source">Open source</a></li>
-          <li><a href="index.html" aria-current="page">Writing</a></li>
-          <li><a href="../resume.html">Resume</a></li>
-        </ul>
-        <button class="theme-toggle" type="button" data-theme-toggle hidden aria-label="Switch colour theme" aria-pressed="false">
-          <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>
-          <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
-        </button>
-      </nav>
-    </div>
-  </header>
-
-  <main id="main" tabindex="-1">
-    <article class="article">
-      <div class="container prose">
-        <header>
-          <p class="eyebrow">Technical note</p>
-          <h1>Mechanistic toxicogenomics: anticipating hERG and organ toxicity before wet screening</h1>
-          <p class="meta">7 min read · Toxicology</p>
-          <p>Most of the safety information that decides a programme's fate arrives far too late to be useful cheaply. By the time a compound reaches regulatory toxicology or a thorough clinical cardiac assessment, a great deal of chemistry, biology and money has already been committed to it. My interest is in the opposite end of the timeline: what can be said about cardiac and organ liability from structure, predicted exposure and short-exposure transcriptomics, before anyone runs a patch-clamp rig or dosed an animal. The answer is: less than we would like, but enough to change which molecules get made next — and that is the whole point.</p>
-        </header>
-
-        <h2>Why imperfect early prediction still pays</h2>
+<a href="#main" class="skip">Skip to content</a>
+<div class="wrap">
+<header class="mast"><a class="identity" href="../index.html">Naresh Vallakati</a>
+<nav aria-label="Primary"><a href="../showcase.html">Agents</a><a href="../index.html#publications">Publications</a><a href="../writing/index.html">Writing</a><a href="../resume.html">Resume</a><button type="button" hidden data-theme-toggle>Theme</button></nav></header>
+<main id="main"><article class="note"><header><p class="tag">Field notes &nbsp; / &nbsp; Toxicology</p><h1>What gets lost in a toxicity flag</h1><p class="meta">Naresh Vallakati · Personal technical note, not a journal article</p>
+<p>A red cell in a spreadsheet can mean a measured observation, a prediction or a reviewer’s concern. Those are three different kinds of evidence.</p><p>My preference is to keep the original observation visible beside the interpretation. A reader should be able to disagree with the interpretation without losing track of the source.</p><img src="../assets/showcase/renal-toxicology-simulator.png" alt="Illustrative review of synthetic records"><p class="meta"><a href="../showcase.html#renal-toxicology-simulator">See the related documentation check →</a></p></header>
+<!-- essay --><h2>Why imperfect early prediction still pays</h2>
         <p>Attrition economics are asymmetric. A compound dropped at the design stage costs a chemist's week; the same compound dropped after candidate selection costs years of accumulated investment, and one that fails in the clinic for safety reasons can take a whole mechanism down with it. Because of that asymmetry, an early model does not need to be accurate in the sense that a confirmatory assay is accurate. It needs to be useful: it needs to reorder a synthesis queue, flag a series for earlier counter-screening, or tell a project team which of two scaffolds deserves the expensive experiment first.</p>
         <p>This reframes the evaluation question. I care much less about headline accuracy than about what happens at the decision threshold the team actually uses, how often the model is confidently wrong, and whether the errors it makes are the survivable kind. Triaging a safe compound into a slower lane is an annoyance; waving a liability through because a model was silent is the failure mode worth engineering against.</p>
 
@@ -127,17 +100,8 @@ def profile(smiles):
           </ul>
         </div>
 
-        <p class="note">This is a personal technical note, not a peer-reviewed publication or safety guidance. It describes methods generally and does not report experimental results.</p>
-        <p><a class="back-link" href="index.html">← All writing</a></p>
-      </div>
-    </article>
-  </main>
-
-  <footer class="site-footer">
-    <div class="container">
-      <p>© 2026 Naresh Vallakati</p>
-      <p><a href="../index.html">Home</a> · <a href="index.html">Writing</a> · <a href="#main">Back to top</a></p>
-    </div>
-  </footer>
-</body>
-</html>
+        <p class="meta">This is a personal technical note, not a peer-reviewed publication or safety guidance. It describes methods generally and does not report experimental results.</p>
+        <!-- end essay -->
+<p><a href="index.html">More field notes →</a></p></article></main>
+<footer><span>© Naresh Vallakati · Dayton, Ohio</span><div class="links"><a href="mailto:nareshbhargava98@gmail.com">Email</a><a href="https://www.linkedin.com/in/naresh-vallakati-500423234">LinkedIn</a><a href="https://github.com/nareshbhargava98">GitHub</a><a href="#main">Back to top ↑</a></div></footer>
+</div></body></html>

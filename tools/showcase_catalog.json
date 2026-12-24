@@ -1,0 +1,82 @@
+[
+  {
+    "slug": "agentic-cancer-therapeutics",
+    "title": "Oncology evidence",
+    "role": "Oncology evidence review agent",
+    "description": "Review the documentation attached to a simulated oncology analysis.",
+    "gap": "comparison_context",
+    "accent": "#72e0ba"
+  },
+  {
+    "slug": "clinical-trial-protocol-ai",
+    "title": "Clinical documentation",
+    "role": "Clinical documentation review agent",
+    "description": "Check provenance and version information in an illustrative study packet.",
+    "gap": "amendment_version",
+    "accent": "#8fc9fa"
+  },
+  {
+    "slug": "hts-lab-robotics-interface",
+    "title": "Laboratory data",
+    "role": "Laboratory data provenance agent",
+    "description": "Review metadata for a fictional laboratory data handoff.",
+    "gap": "plate_map_version",
+    "accent": "#a7e6bf"
+  },
+  {
+    "slug": "insilico-admet-screening",
+    "title": "Model documentation",
+    "role": "Model documentation review agent",
+    "description": "Check whether a synthetic model report identifies its version and source.",
+    "gap": "model_version",
+    "accent": "#f0c77b"
+  },
+  {
+    "slug": "metabolic-diabetic-biotwin",
+    "title": "Digital twin records",
+    "role": "Digital twin record review agent",
+    "description": "Review the assumptions documented for an illustrative simulation.",
+    "gap": "simulation_assumptions",
+    "accent": "#e4a6d9"
+  },
+  {
+    "slug": "multiomics-biomarker-engine",
+    "title": "Multi-omics records",
+    "role": "Multi-omics record review agent",
+    "description": "Inspect processing documentation for a fabricated multi-omics record.",
+    "gap": "processing_notes",
+    "accent": "#9cc5ff"
+  },
+  {
+    "slug": "neuro-target-discovery",
+    "title": "Neuroscience evidence",
+    "role": "Neuroscience evidence review agent",
+    "description": "Check the source details attached to a fictional neuroscience review.",
+    "gap": "evidence_source",
+    "accent": "#c5afff"
+  },
+  {
+    "slug": "pharmacovigilance-safety-agent",
+    "title": "Safety reporting",
+    "role": "Safety reporting review agent",
+    "description": "Review provenance labels for an invented safety-reporting example.",
+    "gap": "reporting_provenance",
+    "accent": "#f7bba1"
+  },
+  {
+    "slug": "pkpd-pbpk-orchestrator",
+    "title": "Pharmacometrics",
+    "role": "Pharmacometrics record review agent",
+    "description": "Check that an illustrative model report records its model definition.",
+    "gap": "model_definition",
+    "accent": "#a4dbdf"
+  },
+  {
+    "slug": "renal-toxicology-simulator",
+    "title": "Renal toxicology",
+    "role": "Renal toxicology record review agent",
+    "description": "Review the context recorded with a fictional toxicology summary.",
+    "gap": "observation_context",
+    "accent": "#f1b3bb"
+  }
+]

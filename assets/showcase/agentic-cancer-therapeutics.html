@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Who was still under observation? | Naresh Vallakati</title><link rel="stylesheet" href="../../journal.css"></head>
+<body><main class="wrap profile page"><p><a href="../../showcase.html#agentic-cancer-therapeutics">← All project reports</a></p>
+<p class="tag">Oncology / 01</p><h1>Who was still under observation?</h1>
+<p>Count records with event = 0 in the simulated cohort.</p><img src="agentic-cancer-therapeutics.png" alt="Cohort records: 180 · Censored records: 18">
+<section id="input"><h2>Source figures</h2><p>Cohort records: 180 · Censored records: 18</p>
+<p class="meta">Project: <code>agentic-cancer-therapeutics</code><br>Source: data/cohort.csv</p>
+<p>These figures come from a repository snapshot. The example uses simulated data or software tests, not patient records.</p>
+<a href="agentic-cancer-therapeutics-input.json" download>Download input JSON</a></section>
+<section id="output"><h2>10%</h2><p class="finding">18 ÷ 180 × 100 = 10%</p>
+<p>Censored observations still contribute follow-up time. Counting them as observed events would change the question.</p><p><strong>Limit:</strong> Censoring does not mean a participant remained event-free after follow-up.</p>
+<a href="agentic-cancer-therapeutics.json" download>Download result JSON</a></section>
+<section><h2>Check the answer</h2><p>Extract the example and run <code>python -m agents.report</code> from its project folder. This recalculates the summary, not the original study.</p>
+<p>To compare a model response, copy the supplied prompt into Claude or ChatGPT. Save the JSON reply as <code>reply.json</code>. In PowerShell, run <code>Get-Content -Raw reply.json | python -m agents.report check</code>. A match confirms the figures and sources, not the interpretation.</p>
+<div class="links"><a href="agentic-cancer-therapeutics.zip" download>Download example</a><a href="agentic-cancer-therapeutics-prompt.txt">Model prompt</a><a href="agentic-cancer-therapeutics-skill.md">Review skill</a></div></section></main></body></html>

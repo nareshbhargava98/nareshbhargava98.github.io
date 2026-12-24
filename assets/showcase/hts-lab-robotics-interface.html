@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Can the two exports be joined? | Naresh Vallakati</title><link rel="stylesheet" href="../../journal.css"></head>
+<body><main class="wrap profile page"><p><a href="../../showcase.html#hts-lab-robotics-interface">← All project reports</a></p>
+<p class="tag">Lab informatics / 03</p><h1>Can the two exports be joined?</h1>
+<p>Check for duplicate identifiers, then compare plate and well keys across files.</p><img src="hts-lab-robotics-interface.png" alt="Map entries: 1,536 · Matching keys: 1,536">
+<section id="input"><h2>Source figures</h2><p>Map entries: 1,536 · Matching keys: 1,536</p>
+<p class="meta">Project: <code>hts-lab-robotics-interface</code><br>Source: data/plate_map.csv, data/plate_readings.csv</p>
+<p>These figures come from a repository snapshot. The example uses simulated data or software tests, not patient records.</p>
+<a href="hts-lab-robotics-interface-input.json" download>Download input JSON</a></section>
+<section id="output"><h2>100%</h2><p class="finding">1,536 ÷ 1,536 × 100 = 100%</p>
+<p>The two files agree on identifiers. This removes one source of ambiguity before someone reads the report.</p><p><strong>Limit:</strong> A matching key does not establish measurement quality.</p>
+<a href="hts-lab-robotics-interface.json" download>Download result JSON</a></section>
+<section><h2>Check the answer</h2><p>Extract the example and run <code>python -m agents.report</code> from its project folder. This recalculates the summary, not the original study.</p>
+<p>To compare a model response, copy the supplied prompt into Claude or ChatGPT. Save the JSON reply as <code>reply.json</code>. In PowerShell, run <code>Get-Content -Raw reply.json | python -m agents.report check</code>. A match confirms the figures and sources, not the interpretation.</p>
+<div class="links"><a href="hts-lab-robotics-interface.zip" download>Download example</a><a href="hts-lab-robotics-interface-prompt.txt">Model prompt</a><a href="hts-lab-robotics-interface-skill.md">Review skill</a></div></section></main></body></html>

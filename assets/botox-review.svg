@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="180" viewBox="0 0 480 180">
+  <rect width="480" height="180" fill="#202c43"/>
+  <path d="M16 24h448M16 156h448M65 12v156m350-156v156" stroke="#9caad0" opacity=".22"/>
+  <path d="M145 90h50l16-21 18 43 19-55 16 33h70" fill="none" stroke="#a8dcdf" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="241" cy="90" r="59" stroke="#a6b9ec" fill="none" opacity=".42"/>
+  <circle cx="241" cy="90" r="46" stroke="#a6b9ec" fill="none" opacity=".22"/>
+  <circle cx="145" cy="90" r="5" fill="#d7e5ff"/><circle cx="334" cy="90" r="5" fill="#d7e5ff"/>
+  <g fill="#c7d7f0" font-family="monospace" font-size="11" letter-spacing="1.1"><text x="28" y="47">CLINICAL</text><text x="28" y="64">PHARMACOLOGY</text><text x="326" y="139">REVIEW / 2023</text></g>
+</svg>

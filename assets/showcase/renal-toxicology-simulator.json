@@ -1,0 +1,10 @@
+{
+  "project": "renal-toxicology-simulator",
+  "sources": [
+    "README.md \u00b7 Demo output"
+  ],
+  "status": "Human review required",
+  "count": 109,
+  "denominator": 420,
+  "percent": 25.95
+}

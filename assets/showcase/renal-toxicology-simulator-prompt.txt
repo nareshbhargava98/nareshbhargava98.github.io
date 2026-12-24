@@ -1,0 +1,17 @@
+Check this aggregate example. Return only JSON. Report count (value), denominator (total) and percent (100 * value / total, rounded to two decimals). Copy project and sources exactly. Set status to "Human review required". No other keys or claims.
+{
+  "project": "renal-toxicology-simulator",
+  "domain": "Toxicology",
+  "title": "What was the testing denominator?",
+  "baseline": "Tests reported",
+  "observed": "After correction",
+  "total": 420,
+  "value": 109,
+  "method": "Read the corrected count alongside the number of comparisons in the report.",
+  "interpretation": "The report gives a count after multiple-testing correction. Keeping the denominator visible prevents a raw count from standing alone.",
+  "limitation": "Statistical significance in synthetic data is not evidence of toxicity.",
+  "sources": [
+    "README.md \u00b7 Demo output"
+  ],
+  "dataset": "Synthetic project data or software checks"
+}
